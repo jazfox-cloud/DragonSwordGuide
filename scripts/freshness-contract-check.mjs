@@ -88,11 +88,18 @@ for (const route of ['/roadmap/', '/ja/roadmap/']) {
   const copy = text(html(route));
   for (const expected of [latestApplied.version, previousApplied.version, '1.1.0', '1.0.12', 'Jerome', 'Veronica', 'Logan']) if (!copy.includes(expected)) fail(`${route}: missing release/history/unknown-date distinction ${expected}`);
 }
+for (const [route, window, logan] of [
+  ['/roadmap/', 'December 2026', 'Logan has no confirmed release window'],
+  ['/ja/roadmap/', '2026年12月', 'Loganの追加時期は未発表'],
+]) {
+  const copy = text(html(route));
+  if (!copy.includes(window) || !copy.includes(logan)) fail(`${route}: distinguish announced month from Logan’s unknown window`);
+}
 const characters = html('/characters/');
 for (const expected of ['Ryza was added in Update 1.1.0', 'Quest #53, “Reunion,”', '19 launch Heroes', 'exact release dates and release order unknown']) if (!text(characters).includes(expected)) fail(`/characters/: missing bounded status ${expected}`);
 if (sources.update110 && !characters.includes(`href="${sources.update110.href}"`)) fail('/characters/: final 1.1.0 notes must support the release claim');
 for (const route of changedRoutes) {
-  const editorialDate = route === '/roadmap/' ? '2026-11-17' : '2026-11-02';
+  const editorialDate = route.endsWith('/roadmap/') ? '2026-11-25' : '2026-11-02';
   if (!html(route).includes(`"dateModified":"${editorialDate}"`)) fail(`${route}: editorial date must match the last reviewed change`);
 }
 

@@ -10,9 +10,13 @@ import { sourceUrls, patch107, patch109, patch110, latestAppliedPatch, update110
 import { getArticleSchema, getBreadcrumbSchema, getCanonical } from '../../../i18n/seo';
 
 const canonical = getCanonical('roadmap', 'ja');
-const article = getArticleSchema('ja', { title: page.title, description: page.description, canonical, datePublished: '2026-08-08', dateModified: '2026-11-02' });
+const article = getArticleSchema('ja', { title: page.title, description: page.description, canonical, datePublished: '2026-08-08', dateModified: '2026-11-25' });
 const breadcrumb = getBreadcrumbSchema('ja', [{ name: 'DragonSword Guide', path: '/ja/' }, { name: 'ロードマップ', path: '/ja/roadmap/' }]);
+const jeromeTrailer = 'https://steamcommunity.com/games/4570720/announcements/detail/562547437198114874';
+const veronicaTrailer = 'https://steamcommunity.com/games/4570720/announcements/detail/716796267953390848';
 const sources = [
+  { label: 'Jerome 公式トレーラー', href: jeromeTrailer, note: '2026年12月の無料アップデートでの追加予定を告知。' },
+  { label: 'Veronica 公式トレーラー', href: veronicaTrailer, note: 'Veronicaも12月に無料で追加予定。配信日の記載はありません。' },
   { label: '公式1.1.2アップデート', href: update112.href, note: 'Evidence B - 2026年10月27日に適用された改善と不具合修正の最終ノート。' },
   { label: '公式1.1.1アップデート', href: update111.href, note: 'Evidence B - 2026年10月15日に適用された修正パッチの最終ノート。' },
   { label: '公式1.1.0アップデート', href: update110.href, note: 'Evidence B - 2026年10月15日のリリースを確認する最終ノート。以前の予定を更新します。' },
@@ -33,15 +37,16 @@ const sources = [
       <header class="article-header">
         <p class="eyebrow">アップデート · 出典タイムライン</p>
         <h1>{page.h1}</h1>
-        <LastVerified date="2026年11月2日" label="最終確認" />
+        <LastVerified date="2026年11月25日" label="最終確認" />
       </header>
       <QuickAnswer eyebrow="要点" title="Update 1.1.2は適用済みです。以前の更新は履歴として確認できます。">
         <p>2026年10月27日の1.1.2では、トレーニンググラウンドの計測終了キーを変更し、クエスト、英雄の動作、装備製作などの不具合を修正しました。ライザとトレーニンググラウンドは、以前の1.1.0で追加された内容です。</p>
+        <p><a href={jeromeTrailer}>Jerome</a> と <a href={veronicaTrailer}>Veronica</a> は、2026年12月の無料アップデートで追加予定です。配信日は未発表です。Loganの追加時期は未定です。</p>
       </QuickAnswer>
       <div class="timeline">
         <div><span>最新適用済み / リリース済み</span><h2>1.1.2 適用済み</h2><p>2026年10月27日。改善と不具合修正の適用を公式ノートで確認できます。</p></div>
         <div><span>適用済み / 直前の更新</span><h2>1.1.1 適用済み</h2><p>2026年10月15日。クエストと討伐報酬の修正を更新履歴として確認できます。</p></div>
-        <div><span>今後 / 日程未定</span><h2>残る英雄の予定</h2><p>Jerome、Veronica、Loganの確定した配信日は、今回確認した出典にはありません。</p></div>
+        <div><span>今後 / 2026年12月予定</span><h2>Jerome と Veronica</h2><p>無料アップデートで追加予定です。具体的な配信日は発表されていません。</p></div>
       </div>
       <section class="copy">
         <h2>最新適用済み / リリース済み: 1.1.2</h2>
@@ -61,8 +66,8 @@ const sources = [
         <p class="evidence-note"><strong>最終ノートの境界:</strong> これらの適用済み情報は、予告ではなく最終版の1.0.11アップデートノートを根拠とします。</p>
         <h2>適用済み / 過去の更新: 1.0.10</h2>
         <ul><li>1.0.10は2026年8月19日に適用された過去の公式パッチです。</li><li><a href={patch107.href}>1.0.7</a>はQuick Entry、旧マッチング範囲設定、マップピン、ルーン変更の履歴として参照します。</li></ul>
-        <h2>今後 / 日程未定</h2>
-        <ul><li>以前の公式ロードマップでは、Jerome、Veronica、Loganの追加英雄や、Hero Quest、Rift、マルチプレイRaidの方向性も示されていますが、確定した配信日はありません。</li><li>コンソール版、クロスプラットフォーム、ストーリー協力、オープンワールド協力は、このページでは確定情報として扱いません。</li></ul>
+        <h2>今後のアップデート予定</h2>
+        <ul><li>JeromeとVeronicaは2026年12月に無料で追加予定です。Loganの追加時期は未発表です。</li><li>以前の公式ロードマップでは、Hero Quest、Rift、マルチプレイRaidの方向性も示されていますが、確定した配信日はありません。</li><li>コンソール版、クロスプラットフォーム、ストーリー協力、オープンワールド協力は、このページでは確定情報として扱いません。</li></ul>
         <p class="evidence-note"><strong>Evidence B の境界:</strong> 公式ロードマップ、Steam公式お知らせ、公式配信アーカイブを一次情報として扱います。コミュニティ情報は疑問の発見には使えますが、機能・日程・対応プラットフォームを確定させる根拠にはしません。</p>
         <p>現在のシステム変更は <a href="/ja/systems/runes/">ルーン</a> と <a href="/ja/builds/">ビルド</a> のページでも確認できます。</p>
       </section>
