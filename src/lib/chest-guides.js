@@ -65,105 +65,6 @@ function mountGuides(root) {
     return a;
   }
 
-  // Only attach a screenshot to a guide with an explicit, reviewed video timestamp.
-  const viewer = element('dialog', '');
-  viewer.id = 'frame-viewer';
-  viewer.setAttribute('aria-labelledby', 'frame-title');
-  document.body.append(viewer);
-  viewer.onclose = () => viewer.replaceChildren();
-  viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
-
-  function credit(shot) {
-    const a = video(shot.url, shot.by);
-    const sec = parseInt(new URL(shot.url).searchParams.get('t'), 10);
-    const time = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
-    a.textContent = 'YouTube · ' + shot.by + ' · ' + time + ' ↗';
-    const line = element('figcaption', '');
-    line.append(a);
-    if (shot.license) {
-      const license = element('a', 'CC BY ↗');
-      license.href = shot.license;
-      license.target = '_blank';
-      license.rel = 'noopener noreferrer';
-      line.append(license, element('small', t('Still from ', '出典動画：') + shot.title));
-    }
-    return line;
-  }
-
-  function addScene(box, row, shot) {
-    const fig = element('figure', '', 'guide-shot');
-    const zoom = button('', () => {
-      const close = button(t('Close ×', '閉じる ×'), () => viewer.close());
-      const heading = element('h2', '#' + row.n + ' · ' + row.title);
-      heading.id = 'frame-title';
-      const headingBar = element('div', '', 'frame-heading');
-      headingBar.append(heading, close);
-      const picture = element('figure', '');
-      const large = image.cloneNode();
-      large.loading = 'eager';
-      const pan = element('div', '', 'frame-pan');
-      const toggle = button(t('Zoom in', '拡大'), () => {
-        const full = pan.classList.toggle('magnified');
-        toggle.textContent = full ? t('Fit image', '全体を表示') : t('Zoom in', '拡大');
-        toggle.setAttribute('aria-pressed', String(full));
-        pan.scrollLeft = (pan.scrollWidth - pan.clientWidth) / 2;
-        pan.scrollTop = (pan.scrollHeight - pan.clientHeight) / 2;
-      });
-      toggle.setAttribute('aria-pressed', 'false');
-      pan.tabIndex = 0;
-      pan.append(large);
-      const line = credit(shot);
-      line.prepend(toggle);
-      picture.append(pan, line);
-      viewer.replaceChildren(headingBar, picture);
-      viewer.showModal();
-      close.focus();
-    }, 'zoom-scene');
-    const image = new Image();
-    image.loading = 'lazy';
-    image.decoding = 'async';
-    const update = () => {
-      image.alt = shot.alt || t('Gameplay view · ', 'ゲーム画面 · ') + row.title;
-      zoom.setAttribute('aria-label', t('Enlarge screenshot · ', '画像を拡大 · ') + image.alt);
-      image.src = shot.src;
-      fig.querySelector('figcaption')?.remove();
-      fig.append(credit(shot));
-    };
-    image.onerror = () => {
-      zoom.hidden = true;
-      fig.querySelector('.scene-error')?.remove();
-      fig.prepend(element('small', t('Image unavailable. Use the timed link below.', '画像を表示できません。下のリンクから動画をご覧ください。'), 'scene-error'));
-    };
-    image.onload = () => {
-      zoom.hidden = false;
-      fig.querySelector('.scene-error')?.remove();
-    };
-    zoom.append(image, element('span', '⤢ ' + t('Enlarge', '拡大')));
-    fig.append(zoom);
-    if (shot.frames?.length) {
-      const selector = element('div', '', 'scene-tabs');
-      selector.setAttribute('role', 'group');
-      selector.setAttribute('aria-label', t('Walkthrough images', '攻略の画像'));
-      const options = shot.frames;
-      options.forEach((item, i) => {
-        const label = t(...item.label);
-        const choose = () => {
-          shot = { ...shot, ...item, alt: row.title + ' · ' + label };
-          [...selector.children].forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
-          update();
-        };
-        const tab = button(label, choose);
-        tab.setAttribute('aria-pressed', String(i === 0));
-        selector.append(tab);
-      });
-      shot = { ...shot, ...options[0], alt: row.title + ' · ' + t(...options[0].label) };
-      fig.append(selector);
-    }
-
-    update();
-    box.append(fig);
-  }
-
   function card(row, inline) {
     const kinds = {
       chest: t('Approximate map match', '地図上の推定位置'),
@@ -175,40 +76,19 @@ function mountGuides(root) {
     box.dataset.guideNumber = row.n;
     box.append(element('div', kinds[row.kind], 'guide-kind'),
       element(inline ? 'h4' : 'h3', '#' + row.n + ' · ' + row.title));
-    const scene = row.n === 1 ? {
-      "by": "Superb Game",
-      "url": "https://www.youtube.com/watch?v=6Ym75w5cn1E&t=192s",
-      "license": "https://www.youtube.com/t/creative_commons",
-      "title": "Dragon Sword Awakening Full Gameplay Walkthrough Part 1/3 | Complete Game Playthrough",
-      "src": "/map/chests/superb-game-1-efe7eff0a541.jpg",
-      "frames": [
-        {
-          "url": "https://www.youtube.com/watch?v=6Ym75w5cn1E&t=192s",
-          "src": "/map/chests/superb-game-1-efe7eff0a541.jpg",
-          "label": [
-            "Crates by the tree",
-            "枯れ木の木箱"
-          ]
-        },
-        {
-          "url": "https://www.youtube.com/watch?v=6Ym75w5cn1E&t=195s",
-          "src": "/map/chests/superb-game-1-9427a65020c0.jpg",
-          "label": [
-            "Chest prompt",
-            "宝箱のアイコン"
-          ]
-        }
-      ]
-    } : null;
-    if (scene) addScene(box, row, scene);
     const steps = element('ol', '');
     for (const text of row.steps) steps.append(element('li', text));
     box.append(steps);
     box.append(element('small', row.by === 'Sam三明'
       ? t('Video reference · v1.0 walkthrough', '参考動画 · バージョン1.0の攻略')
       : t('Game version unconfirmed', 'ゲームのバージョンは未確認です')));
-    if (!scene || scene.url !== row.url) box.append(video(row.url, row.by));
-    if (row.alt && !scene) box.append(video(row.alt, 'Mattuy'));
+    if (row.n === 1) {
+      box.append(video(row.url, row.by + ' · ' + t('Crates by the tree', '枯れ木の木箱')),
+        video('https://www.youtube.com/watch?v=6Ym75w5cn1E&t=195s', row.by + ' · ' + t('Chest prompt', '宝箱のアイコン')));
+    } else {
+      box.append(video(row.url, row.by));
+    }
+    if (row.alt) box.append(video(row.alt, 'Mattuy'));
     if (inline) box.append(button(t('Open guide', '攻略を開く') + ' #' + row.n, () => open(row.n)));
     return box;
   }

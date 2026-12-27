@@ -91,36 +91,4 @@ const prompt = ja ? '攻略番号またはタイトルで検索' : 'Search by gu
     .interactive-map .map-search-row button.guide-open { padding-inline: 7px; }
     #chest-guides .guide-body { padding-inline: 13px; }
   }
-  .guide-card .guide-shot, #frame-viewer figure { margin: 0; }
-  .interactive-map .guide-card button.zoom-scene {
-    position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px;
-    border: 1px solid #455e70; padding: 0; overflow: hidden; background: #05121c; cursor: zoom-in;
-  }
-  .interactive-map .guide-card button.zoom-scene[hidden] { display: none; }
-  .guide-shot .zoom-scene img { display: block; width: 100%; height: 100%; object-fit: contain; }
-  .guide-shot .zoom-scene span { position: absolute; bottom: 6px; right: 6px; padding: 3px 7px; color: white;
-    border-radius: 5px; font-size: .78rem; background: #04111ed9; }
-  .guide-shot figcaption, #frame-viewer figcaption { display: flex; align-items: center; flex-wrap: wrap;
-    gap: 0 10px; color: #b9d2e3; font-size: .83rem; line-height: 1.45; }
-  .interactive-map .guide-shot figcaption a, #frame-viewer a { display: inline-flex; align-items: center; min-height: 42px;
-    margin: 0; color: #9be0fa; text-decoration: underline; text-underline-offset: 3px; }
-  .interactive-map .guide-shot small, #frame-viewer small { width: 100%; margin: 0 0 2px; font-size: .77rem; color: #bbcedc; }
-  #frame-viewer { padding: 0; border: 1px solid #435d73; border-radius: 12px; width: min(96vw, 1350px);
-    max-width: 98vw; max-height: 96dvh; color: white; background: #0b1724; overscroll-behavior: contain; }
-  #frame-viewer::backdrop { background: #020913e8; }
-  html:has(#frame-viewer[open]) { overflow: hidden; }
-  #frame-viewer .frame-heading { display: flex; align-items: center; gap: 10px; justify-content: space-between;
-    position: sticky; top: 0; background: #122638; z-index: 1; padding: 6px 12px; }
-  #frame-viewer h2 { font-size: 1rem; margin: 0; color: white; line-height: 1.4; }
-  #frame-viewer button { cursor: pointer; color: white; background: #1e4059; border: 1px solid #537288;
-    border-radius: 7px; padding: 0 12px; min-height: 42px; font: inherit; font-size: .9rem; white-space: nowrap; }
-  #frame-viewer figcaption { padding: 6px 12px; }
-  #frame-viewer .frame-pan { overflow: auto; max-height: 67dvh; overscroll-behavior: contain; background: #020913; }
-  #frame-viewer img { width: 100%; max-height: 67dvh; object-fit: contain; display: block; }
-  #frame-viewer .magnified img { width: max(190%, 850px); max-width: none; max-height: none; }
-  .guide-shot .scene-tabs { display: flex; gap: 6px; margin: 8px 0 0; flex-wrap: wrap; }
-  .interactive-map .guide-shot .scene-tabs button { font-size: .82rem; line-height: 1.3; min-height: 40px;
-    flex: 1 0 auto; padding: 5px 10px; border: 1px solid #3b586e; border-radius: 6px; color: #d3e6f0; }
-  .interactive-map .guide-shot .scene-tabs button[aria-pressed="true"] {
-    background: #17384e; border-color: #8ed9f3; color: #bcecff; box-shadow: inset 0 -2px #8ed9f3; }
 </style>
