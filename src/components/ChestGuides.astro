@@ -1,0 +1,126 @@
+---
+import enURL from '../data/chest-routes/en.json?url';
+import jaURL from '../data/chest-routes/ja.json?url';
+
+const ja = Astro.props.locale === 'ja';
+const title = ja ? '宝箱攻略' : 'Chest guides';
+const prompt = ja ? '攻略番号またはタイトルで検索' : 'Search by guide number or title';
+---
+<button type="button" class="guide-open" data-open-guides aria-haspopup="dialog" aria-controls="chest-guides">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+  </svg>
+  {title}
+</button>
+<dialog id="chest-guides" aria-labelledby="guide-heading" data-url={ja ? jaURL : enURL}>
+  <header class="guide-heading">
+    <h2 id="guide-heading">{title}</h2>
+    <button type="button" data-close>{ja ? '閉じる' : 'Close'} <span aria-hidden="true">×</span></button>
+  </header>
+  <div class="guide-body">
+    <div data-index>
+      <label for="guide-search">{prompt}</label>
+      <input type="search" autocomplete="off" placeholder={ja ? '例：502、木の切り株' : 'e.g. 502 or stump'} id="guide-search" />
+      <p class="guide-scope">{ja ? '攻略番号と地図のピン番号は別です。動画撮影時と現在のゲームで地形や条件が異なる場合があります。' : 'Guide numbers differ from map pin numbers. Terrain and requirements may have changed since filming.'}</p>
+      <div data-guide-count role="status"></div>
+      <div data-guide-list></div>
+      <div class="row" data-guide-pages>
+        <button type="button" data-first-page>← {ja ? '前のページ' : 'Previous page'}</button>
+        <span></span>
+        <button type="button" data-more>{ja ? '次のページ' : 'Next page'} →</button>
+      </div>
+    </div>
+    <div data-guide-detail hidden></div>
+    <div data-guide-message role="status"></div>
+  </div>
+</dialog>
+
+<script>
+  import '../lib/chest-guides.js';
+</script>
+<style is:global>
+  .interactive-map .map-search-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 7px; }
+  .interactive-map .map-search-row button.guide-open {
+    gap: 5px; border-radius: 7px; padding: 0 10px; border: 1px solid #98714b;
+    color: #ffda9b; background: #362a21; font-size: .8rem;
+  }
+  .interactive-map button.guide-open:hover { background: #493423; }
+  #chest-guides { width: min(94vw, 555px); max-width: 96vw; max-height: 90dvh; border: 1px solid #466278; padding: 0;
+    color: var(--ink); background: #0b1724; border-radius: 14px; font-size: .93rem; line-height: 1.5; overscroll-behavior: contain; }
+  #chest-guides::backdrop { background: #020914c9; }
+  html:has(#chest-guides[open]) { overflow: hidden; }
+  #chest-guides .guide-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 6px 18px; background: #122638; border-bottom: 1px solid var(--edge); position: sticky; top: 0; z-index: 1; }
+  #guide-heading { font-size: 1.15rem; margin: 0; color: white; }
+  #chest-guides [data-close] { gap: 8px; font-size: .85rem; }
+  #chest-guides [data-close] span { font-size: 1.35rem; }
+  #chest-guides .guide-body { padding: 14px 18px; }
+  #guide-search { display: block; font-size: 16px; width: 100%; padding: 10px; margin: 6px 0;
+    border: 1px solid #43617a; border-radius: 6px; color: #fff; background: #08111c; }
+  #chest-guides .guide-scope, #chest-guides [data-guide-count] { font-size: .82rem; color: #bacbd9; margin: 10px 0; }
+  #chest-guides [data-guide-count] { color: #ffcf93; }
+  #chest-guides [data-guide-list] button { width: 100%; justify-content: start; text-align: left; gap: 10px;
+    border-top: 1px solid var(--edge); min-height: 46px; padding-block: 8px; font-weight: 540; }
+  #chest-guides [data-guide-list] button:hover { background: #122638; }
+  #chest-guides [data-guide-list] b { color: #ffcf93; min-width: 3.5em; font-variant-numeric: tabular-nums; }
+  #chest-guides [data-guide-list] button:after { content: '›'; margin-left: auto; }
+  #chest-guides [data-guide-pages] { border-top: 1px solid var(--edge); }
+  #chest-guides [data-guide-pages] span { font-size: .8rem; }
+  #chest-guides [data-guide-detail] h3 { color: white; font-size: 1.19rem; line-height: 1.35; margin: 9px 0; }
+  .interactive-map .guide-card { padding: 10px 0; border-block: 1px solid var(--edge); margin: 12px 0; }
+  .interactive-map .guide-card h4 { font-size: .98rem; color: white; margin: 4px 0; }
+  .interactive-map .guide-card ol { margin: .55rem 0; list-style: decimal; padding-left: 1.3rem; line-height: 1.55; color: #dae5ee; }
+  .interactive-map .guide-card li { margin: .3rem 0; }
+  .interactive-map .guide-card li::marker, .interactive-map .guide-card .guide-kind { color: #ffd090; }
+  .interactive-map .guide-card .guide-kind { font-size: .81rem; }
+  .interactive-map .guide-card a { display: inline-flex; align-items: center; color: var(--blue); text-decoration: underline;
+    min-height: 42px; text-underline-offset: 3px; margin-right: 12px; overflow-wrap: anywhere; }
+  .interactive-map .guide-card small { color: #b5c6d4; display: block; margin: 6px 0; line-height: 1.5; }
+  .interactive-map .guide-card summary { cursor: pointer; color: var(--blue); padding-block: 11px; }
+  .interactive-map .guide-card button { text-align: left; }
+  #chest-guides .guide-target { display: flex; background: #9ee2f8; border-radius: 6px; color: #102131; width: 100%; margin: 6px 0; min-height: 44px; }
+  #chest-guides .guide-target:hover { background: white; color: #102131; }
+  .interactive-map .map-viewport button[data-guide-spot] {
+    width: 90px; height: 90px; color: #ffdc97; border: 2px dashed currentColor; z-index: 7;
+    background: #241c188c; text-shadow: 0 1px 3px #000; box-shadow: 0 0 0 6px #ffd08044;
+  }
+  .interactive-map:has([data-guide-spot][hidden]) [data-guide-area] { display: none; }
+  .interactive-map [data-guide-area] p { color: #c6d6e8; line-height: 1.5; margin: 3px 0; }
+  @media(max-width: 390px) {
+    .interactive-map .guide-open svg { display: none; }
+    .interactive-map .map-search-row button.guide-open { padding-inline: 7px; }
+    #chest-guides .guide-body { padding-inline: 13px; }
+  }
+  .guide-card .guide-shot, #frame-viewer figure { margin: 0; }
+  .interactive-map .guide-card button.zoom-scene {
+    position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px;
+    border: 1px solid #455e70; padding: 0; overflow: hidden; background: #05121c; cursor: zoom-in;
+  }
+  .interactive-map .guide-card button.zoom-scene[hidden] { display: none; }
+  .guide-shot .zoom-scene img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .guide-shot .zoom-scene span { position: absolute; bottom: 6px; right: 6px; padding: 3px 7px; color: white;
+    border-radius: 5px; font-size: .78rem; background: #04111ed9; }
+  .guide-shot figcaption, #frame-viewer figcaption { display: flex; align-items: center; flex-wrap: wrap;
+    gap: 0 10px; color: #b9d2e3; font-size: .83rem; line-height: 1.45; }
+  .interactive-map .guide-shot figcaption a, #frame-viewer a { display: inline-flex; align-items: center; min-height: 42px;
+    margin: 0; color: #9be0fa; text-decoration: underline; text-underline-offset: 3px; }
+  .interactive-map .guide-shot small, #frame-viewer small { width: 100%; margin: 0 0 2px; font-size: .77rem; color: #bbcedc; }
+  #frame-viewer { padding: 0; border: 1px solid #435d73; border-radius: 12px; width: min(96vw, 1350px);
+    max-width: 98vw; max-height: 96dvh; color: white; background: #0b1724; overscroll-behavior: contain; }
+  #frame-viewer::backdrop { background: #020913e8; }
+  html:has(#frame-viewer[open]) { overflow: hidden; }
+  #frame-viewer .frame-heading { display: flex; align-items: center; gap: 10px; justify-content: space-between;
+    position: sticky; top: 0; background: #122638; z-index: 1; padding: 6px 12px; }
+  #frame-viewer h2 { font-size: 1rem; margin: 0; color: white; line-height: 1.4; }
+  #frame-viewer button { cursor: pointer; color: white; background: #1e4059; border: 1px solid #537288;
+    border-radius: 7px; padding: 0 12px; min-height: 42px; font: inherit; font-size: .9rem; white-space: nowrap; }
+  #frame-viewer figcaption { padding: 6px 12px; }
+  #frame-viewer .frame-pan { overflow: auto; max-height: 67dvh; overscroll-behavior: contain; background: #020913; }
+  #frame-viewer img { width: 100%; max-height: 67dvh; object-fit: contain; display: block; }
+  #frame-viewer .magnified img { width: max(190%, 850px); max-width: none; max-height: none; }
+  .guide-shot .scene-tabs { display: flex; gap: 6px; margin: 8px 0 0; flex-wrap: wrap; }
+  .interactive-map .guide-shot .scene-tabs button { font-size: .82rem; line-height: 1.3; min-height: 40px;
+    flex: 1 0 auto; padding: 5px 10px; border: 1px solid #3b586e; border-radius: 6px; color: #d3e6f0; }
+  .interactive-map .guide-shot .scene-tabs button[aria-pressed="true"] {
+    background: #17384e; border-color: #8ed9f3; color: #bcecff; box-shadow: inset 0 -2px #8ed9f3; }
+</style>

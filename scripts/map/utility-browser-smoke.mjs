@@ -146,6 +146,7 @@ try {
   await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
     source: `
       window.__runtimeErrors = [];
+      window.confirm = () => true; // Let the controlled test clear only its own disposable list.
       window.dataLayer = window.dataLayer || [];
       addEventListener('error', (event) => window.__runtimeErrors.push(String(event.error?.message || event.message)));
       addEventListener('unhandledrejection', (event) => window.__runtimeErrors.push(String(event.reason?.message || event.reason)));
@@ -186,7 +187,9 @@ try {
     const categoryHideWorked = markerButton.hidden === true;
     category.click();
     await waitFor(() => markerButton.hidden === false);
-    toggle.click();
+    // Changing layers closes details. Re-select from the current DOM before saving.
+    markerButton.click();
+    root.querySelector('[data-map-action="toggle-completed"]').click();
     await waitFor(() => root.dataset.completedMarkerCount === '1');
     return {
       ok: true,
@@ -267,8 +270,9 @@ try {
     await waitFor(() => root.querySelector('[data-marker-panel] h3')?.textContent?.includes('Treasure Chest'));
     const approximate = root.querySelector('[data-marker-panel]')?.textContent?.includes('Approximate') || false;
     root.querySelector('[data-map-action="toggle-completed"]').click();
-    await waitFor(() => root.dataset.completedMarkerCount === '1' && chestMarker.hasAttribute('data-marker-completed'));
-    const completedOpacity = Number(getComputedStyle(chestMarker).opacity);
+    const liveChest = () => root.querySelector('[data-marker-id="' + CSS.escape(chestId) + '"]');
+    await waitFor(() => root.dataset.completedMarkerCount === '1' && liveChest()?.hasAttribute('data-marker-completed'));
+    const completedOpacity = Number(getComputedStyle(liveChest()).opacity);
     hide.click();
     await waitFor(() => !root.querySelector('[data-marker-id="' + CSS.escape(chestId) + '"]'));
     const hidden = !root.querySelector('[data-marker-id="' + CSS.escape(chestId) + '"]');

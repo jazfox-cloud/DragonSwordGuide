@@ -1,0 +1,46 @@
+---
+import { pointNotes, notesReviewed, patch110, patch120 } from '../data/map-notes';
+const { locale } = Astro.props as { locale: 'en' | 'ja' };
+const ja = locale === 'ja';
+const [haven, hagen] = pointNotes;
+const pin = (marker: string) => (ja ? '/ja/map/' : '/map/') + '?marker=' + encodeURIComponent(marker) + '#atlas';
+---
+<section id="map-notes" aria-labelledby="notes-title">
+  <header>
+    <h2 id="notes-title">{ja ? 'ゲーム内マップと探索の変更点' : 'What changed on the in-game map?'}</h2>
+    <p>{ja ? '公式更新情報を確認' : 'Patch notes checked'} <time datetime={notesReviewed}>{ja ? '2026年12月26日' : 'December 26, 2026'}</time></p>
+  </header>
+  <div class="entries">
+    <section>
+      <a class="patch" href={haven.href}>Steam {haven.version} ↗</a>
+      <h3><a href={pin(haven.marker)}>A Forgotten Haven →</a></h3>
+      <p>{haven[locale]}</p>
+    </section>
+    <section>
+      <a class="patch" href={patch120}>Steam 1.2.0 ↗</a>
+      <h3>{ja ? 'Steam Deck のメモ入力' : 'Map notes on Steam Deck'}</h3>
+      <p>{ja ? 'ワールドマップにメモを入力した後、Steam Deck で操作できなくなる不具合が修正されました。' : 'On Steam Deck, controls could stop responding after you wrote a World Map note. This fix applies to the in-game map.'}</p>
+    </section>
+    <section>
+      <a class="patch" href={patch110}>Steam {hagen.version} ↗</a>
+      <h3><a href={pin(hagen.marker)}>{ja ? 'Hagen の戦闘エリア' : 'Hagen’s battle area'} →</a></h3>
+      <p>{hagen[locale]}</p>
+    </section>
+  </div>
+  <p>{ja ? '1.1.0 では宝箱を含む8種類のピンをゲーム内に追加。高フレームレートで Breezewind Hill の滝の流れが強くなり、中の宝箱に近づきにくくなる問題も改善されました。該当する宝箱の当サイトでの番号は未確認です。' : 'In 1.1.0 the game also gained eight pin types, including one for treasure chests. At Breezewind Hill, the waterfall current was adjusted so the chest inside is easier to reach at high frame rates. We haven’t matched it to a numbered chest here.'}</p>
+</section>
+<style>
+  #map-notes { scroll-margin-top: 88px; }
+  header { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4rem 1.2rem; justify-content: space-between; }
+  h2, h3, p { margin: 0; line-height: 1.35; }
+  h2 { font-size: clamp(1.25rem,2.6vw,1.65rem); }
+  h3 { font-size: 1.08rem; margin: .3rem 0; }
+  p { color: var(--muted-strong); font-size: .94rem; line-height: 1.55; }
+  header p, .patch { font-size: .8rem; color: var(--muted); }
+  .entries { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem 2rem; margin: 1rem 0; }
+  .entries section { border-top: 1px solid var(--edge, #30475b); padding-top: .6rem; }
+  a { text-underline-offset: 3px; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { text-decoration: underline; }
+  @media(max-width: 760px) { .entries { grid-template-columns: 1fr; } }
+</style>

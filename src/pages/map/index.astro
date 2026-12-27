@@ -1,18 +1,17 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import LastVerified from '../../components/LastVerified.astro';
 import SourceList from '../../components/SourceList.astro';
 import RelatedGuides from '../../components/RelatedGuides.astro';
 import AdsterraNativeBanner from '../../components/AdsterraNativeBanner.astro';
-import QuickAnswer from '../../components/QuickAnswer.astro';
+import MapNotes from '../../components/MapNotes.astro';
 import InteractiveMap from '../../components/InteractiveMap.astro';
 import markerData from '../../data/map-markers.json';
 import chestManifest from '../../../public/data/map/chests/manifest.json';
 import { sourceUrls, patch107 } from '../../data/sources';
 
-const title = 'DragonSword Awakening Interactive Map — Orbis Beta';
-const description = 'Search and filter the DragonSword Awakening Interactive Map beta for approximate Orbis Eona, Organa, Warp Point, Dungeon, Field Boss and Treasure Chest markers with clear verification labels.';
+const title = 'DragonSword Awakening Interactive Map — Orbis Chest Guides';
+const description = 'Search the DragonSword Awakening map, filter Orbis chests by rarity and track your finds. Follow written directions or jump to the matching video timestamp.';
 const canonical = 'https://dragonswordguide.com/map/';
 const article = {
   '@context': 'https://schema.org',
@@ -21,10 +20,12 @@ const article = {
   description,
   mainEntityOfPage: canonical,
   datePublished: '2026-08-08',
-  dateModified: '2026-08-23',
+  dateModified: '2026-12-27',
   publisher: { '@type': 'Organization', name: 'DragonSword Guide' },
 };
 const sources = [
+  { label: 'Sam三明’s Orbis chest walkthrough (Chinese)', href: 'https://www.bilibili.com/video/BV1Gcg469EsP/', note: 'Evidence C — our guide numbers follow this version 1.0 recording. The creator later corrected the chest total.' },
+  { label: 'Mattuy’s Shadowed Woods walkthrough (English labels)', href: 'https://www.youtube.com/watch?v=TsmfTkUlviw&t=494s', note: 'Evidence C — the third plate in guide #502 appears inside the stump at 8:14. Video chapter numbers vary by creator.' },
   { label: 'Official Steam store page', href: sourceUrls.steam, note: 'Evidence B — confirms Orbis, meadows, watchtower cellars, deep seas, caves and dungeons.' },
   { label: 'Official 1.0.7 update notes', href: patch107.href, note: 'Evidence B — increased saved World Map pins from 100 to 200.' },
   { label: 'Steam global achievements', href: 'https://steamcommunity.com/stats/4570720/achievements', note: 'Evidence B — confirms Fast Travel Expert for activating all Waypoints.' },
@@ -56,47 +57,35 @@ const totalMapMarkers = markerData.markers.length + chestManifest.total_publishe
   <div class="shell page-wrap">
     <Breadcrumbs items={[{ label: 'DragonSword Guide', href: '/' }, { label: 'Map' }]} />
     <article>
-      <header class="article-header">
-        <p class="eyebrow">Map · Interactive beta</p>
+      <header class="map-page-heading">
         <h1>DragonSword Awakening Interactive Map</h1>
-        <LastVerified date="August 23, 2026" />
+        <p>Search Chest guides by number or title. Pick a marker to track your finds. Positions are approximate.</p>
+        <a href="#map-notes">Map changes through 1.2.1 ↓</a>
       </header>
-
-      <QuickAnswer title="Use this beta map for broad Orbis planning, not exact collectible routing.">
-        <p>The current DragonSword Awakening Interactive Map uses a DragonSwordGuide-owned Orbis atlas and normalized relative placement. Eona, Organa, Warp Point, Dungeon, Field Boss and Treasure Chest markers are source-corroborated but still approximate; none is presented as an official, video or first-hand verified in-game pin.</p>
-      </QuickAnswer>
-
       <InteractiveMap markerData={markerData} chestMarkerCount={chestManifest.total_published} />
 
+      <MapNotes locale="en" />
       <div class="copy">
-        <h2>How to use the map</h2>
+        <h2>Finding a chest on the Orbis map</h2>
+        <p>Try <a href="?route=502#atlas">guide #502, Third plate inside the stump</a>. Put one stone on each of the two plates in the grass. Jump into the stump and stand on the third plate. The video link in the guide takes you to the scene.</p>
         <ol>
-          <li>Turn on the category you need. <strong>Treasure Chests</strong> is off by default; enable it, then choose a <strong>Chest region</strong> to narrow the results.</li>
-          <li>Search by marker name or region. For chests, try a region such as <strong>Orbis Castle Approach</strong>. Select a numbered chest group to zoom in, then choose an individual marker to read its details.</li>
-          <li>Use <strong>Mark as found</strong> to keep your own checklist. Turn on <strong>Hide found</strong> to focus on the remaining markers. Your checklist is saved in this browser when local storage is available.</li>
+          <li>Select <strong>Chests only</strong>. Pick a region such as <strong>Orbis Castle Approach</strong> and choose a rarity. Selecting a region or rarity focuses the map on chests. You can then add <strong>Warp Points</strong> or other layers for context.</li>
+          <li>Choose a numbered group to zoom in and list its members. Pick one result to highlight it. A reference like <strong>B4</strong> means column B, row 4 on this atlas. You can search it directly or switch to <strong>Terrain</strong> to compare the same area on the other illustration.</li>
+          <li>Check the area in your game. Once you find the chest, choose <strong>Mark as found</strong>. <strong>Hide found</strong> takes it out of your results. Keep the page address to return to the selected pin.</li>
         </ol>
-        <p><strong>No matching locations?</strong> Select <strong>Clear search</strong>, check that the relevant category is enabled, and review the chest-region filter. Turn off <strong>Hide found</strong> if you want to see markers you already checked off.</p>
+        <p><strong>Nothing showing?</strong> Clear the search and check your layers. <strong>Reset filters</strong> restores the default view with chests off. If you marked a location by mistake, turn off <strong>Hide found</strong>, select the marker and choose <strong>Mark as not found</strong>.</p>
 
-        <h2>Does the progress counter mean 100% in-game exploration?</h2>
-        <p>No. It counts markers you have marked as found on this website. It does not read your game save or measure your in-game exploration percentage. Clearing this site's browser data can remove your saved checklist.</p>
-        <p><strong>Reset</strong> restores the map view. <strong>Reset found markers</strong> clears your saved checklist.</p>
-
-        <h2>I reached a marker, but cannot find the chest</h2>
-        <p>The current pins show approximate positions on our independent atlas. They do not establish a chest's exact in-game location, entrance, floor or unlock requirement. Use them for broad planning; a pin alone is not a verified route to the chest.</p>
-        <p>We have not yet verified those details for the current chest markers. We cannot tell from a pin alone whether a specific chest needs a quest, puzzle or treasure map.</p>
-
-        <h2>What is mapped now</h2>
-        <p>This MVP publishes a beta set for Eona's Legacy, named Organa Statue markers, 20 Warp Point planning anchors, 26 Dungeon entrance planning markers, 9 open-world Field Boss planning markers and 1,484 Treasure Chest planning markers across 20 atlas regions. The Eona pilot remains unchanged. Organa coverage is 13 published markers against a 13-14 public-source range; the 13 vs 14 count conflict remains retained because the apparent 14th map-layer entry is not yet named as a separate restoration statue. Warp Point coverage is 20 published / 20 known. Dungeon coverage is 26 published / 26 mapped entrances. Boss coverage is 9 published / 9 mapped Field Bosses. Chest coverage is full-scale published for strong and moderate public position agreement; weak or conflicting positions remain unpublished.</p>
-
+        <h2>Why can’t I find a chest at the pin?</h2>
+        <p>Compare the guide’s landmarks with your in-game map. If the pin marks a dungeon entrance, follow the directions inside. Check the level above or below you if several paths overlap. A group number counts nearby markers. To look up a walkthrough, use its guide number.</p>
+        <p>The count tracks your checklist in this browser when local storage is available. It doesn’t read your save or measure in-game exploration. Resetting the view keeps your list. <strong>Reset found markers</strong> clears it after confirmation.</p>
         <AdsterraNativeBanner />
 
-        <h2>Verification status</h2>
-        <p>Markers are plotted on the independent Orbis atlas with normalized relative placement. The live dataset contains {totalMapMarkers} approximate beta markers and 0 official, video or first-hand verified markers. The Chest layer uses multi-source public position corroboration with landmark-approximate precision; it does not claim exact in-game coordinates, respawn rules or first-hand verification.</p>
-
-        <h2>Updates and data provenance</h2>
-        <p>The official 1.0.7 note confirms World Map pin capacity changed from 100 to 200, which supports map-planning demand but does not provide marker locations. Dungeon sources are split between activity records and public entrance-layer evidence, so a dungeon name alone is not treated as a publishable location. Boss sources are split the same way: name-pool evidence alone is not enough, and only location-level open-world Field Boss candidates are published. Chest sources went through a full-scale public-coordinate gate before the 1,484-marker layer was exported; conflicting, weak or single-source chest positions remain unpublished.</p>
+        <h2>Coverage and sources</h2>
+        <p>The 1,530 numbered guides follow player footage, mainly from version 1.0. For 1,480 guides, a chest marker shows where to start looking. The other 50 point to an entrance, a landmark or several possible locations. Later updates may have changed the route or puzzle.</p>
+        <p>We list <strong>{totalMapMarkers}</strong> beta markers, including 1,484 Treasure Chest planning markers across 20 atlas regions. The three Eona’s Legacy entries are a sample. Sources disagree on whether there are 13 or 14 Organa statues, so only the 13 named entries appear here.</p>
+        <p>We list 20 Warp Points, 26 dungeon entrances and 9 Field Bosses. We included chests only where public sources showed strong or moderate agreement on position. These counts describe the atlas. The game may have other locations.</p>
+        <p>Position data last checked on August 23, 2026. The two illustrations use the same approximate positions. No individual pin has been verified in game by us or established as an exact coordinate by official notes or video.</p>
       </div>
-
       <SourceList sources={sources} />
       <RelatedGuides links={[{ label: 'Beginner Guide', href: '/guides/beginner/' }, { label: 'Characters', href: '/characters/' }, { label: 'Gameplay', href: '/gameplay/' }, { label: 'Roadmap', href: '/roadmap/' }]} />
     </article>
@@ -104,13 +93,20 @@ const totalMapMarkers = markerData.markers.length + chestManifest.total_publishe
 </BaseLayout>
 
 <style>
-  .page-wrap { padding: 1.25rem 0 2rem; }
-  .article-header { max-width: 860px; margin-bottom: 1.5rem; }
-  .eyebrow { color: var(--accent-light); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-  h1, h2 { line-height: 1.1; letter-spacing: 0; }
-  h1 { font-size: clamp(2.4rem, 7vw, 5rem); margin: 0 0 0.7rem; }
-  h2 { font-size: clamp(1.45rem, 3vw, 2rem); margin: 2.5rem 0 0.7rem; }
+  .page-wrap { padding: .85rem 0 2rem; }
+  .page-wrap :global(.breadcrumbs) { margin-bottom: .6rem; font-size: .78rem; }
+  .map-page-heading { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .4rem 1rem; align-items: center; margin-bottom: 1rem; }
+  h1 { grid-column: 1/-1; font-size: clamp(1.55rem, 3.1vw, 2.3rem); line-height: 1.14; margin: 0; letter-spacing: -.03em; }
+  .map-page-heading p { margin: 0; color: var(--muted-strong); line-height: 1.4; font-size: .93rem; }
+  .map-page-heading a { font-size: .86rem; font-weight: 650; text-underline-offset: 4px; }
   .copy { max-width: 820px; }
-  .copy p { color: var(--muted-strong); }
-  .copy strong { overflow-wrap: anywhere; }
+  .copy h2 { font-size: clamp(1.3rem, 3vw, 1.75rem); line-height: 1.25; margin: 2.2rem 0 .7rem; }
+  .copy p, .copy li { color: var(--muted-strong); }
+  .copy li { margin-block: .5rem; }
+  .copy strong { color: var(--ink); overflow-wrap: anywhere; }
+  @media(max-width: 760px) {
+    .map-page-heading { grid-template-columns: 1fr; margin-bottom: .7rem; }
+    .map-page-heading p, .map-page-heading a { font-size: .83rem; }
+    .page-wrap { padding-top: .5rem; }
+  }
 </style>
